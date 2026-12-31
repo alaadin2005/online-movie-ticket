@@ -51,8 +51,8 @@ spec:
             secretKeyRef:
               name: movie-ticket-secret
               key: db-pass
-             - name: MYSQL_DATABASE
-               value: UserDB
+        - name: MYSQL_DATABASE
+          value: UserDB
         ports:
         - containerPort: 3306
         readinessProbe:
