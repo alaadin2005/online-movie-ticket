@@ -126,7 +126,7 @@
             <%
                 Class.forName("com.mysql.jdbc.Driver");
                 Connection conn = null;
-                conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/UserDB", "gaurav", "abhi1475");
+                conn = DriverManager.getConnection("jdbc:mysql://"+System.getenv("DB_HOST")+":3306/UserDB?useSSL=false", System.getenv("DB_USER"), System.getenv("DB_PASSWORD"));
                 Statement stmt = null;
                 Statement stmt2 = null;
                 stmt = conn.createStatement();

@@ -27,9 +27,9 @@ public class book extends HttpServlet {
         {
           // create a mysql database connection
           String myDriver = "com.mysql.jdbc.Driver";
-          String myUrl = "jdbc:mysql://localhost:3306/UserDB";
+          String myUrl = "jdbc:mysql://"+System.getenv("DB_HOST")+":3306/UserDB?useSSL=false";
           Class.forName(myDriver);
-          Connection conn = DriverManager.getConnection(myUrl, "gaurav", "abhi1475");
+          Connection conn = DriverManager.getConnection(myUrl, System.getenv("DB_USER"), System.getenv("DB_PASSWORD"));
           // the mysql insert statement
           Statement stmt = null;
           stmt = conn.createStatement();
