@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: movie-ticket-db-pv
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: movie-ticket-manual
+  hostPath:
+    path: /mnt/data/movie-ticket-mysql
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: movie-ticketdb
+  namespace: movie-ticket
+spec:
+  clusterIP: None
+  selector:
+    app: movie-ticketdb
+  ports:
+  - port: 3306
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: movie-ticketdb
+  namespace: movie-ticket
+spec:
+  serviceName: movie-ticketdb
+  replicas: 1
+  selector:
+    matchLabels:
+      app: movie-ticketdb
+  template:
+    metadata:
+      labels:
+        app: movie-ticketdb
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: worker-node02
+      containers:
+      - name: mysql
+        image: alaadin2005/movie-ticket-db:latest
+        args: ["--sql-mode=NO_ENGINE_SUBSTITUTION"]
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: movie-ticket-secret
+              key: db-pass
+             - name: MYSQL_DATABASE
+               value: UserDB
+        ports:
+        - containerPort: 3306
+        readinessProbe:
+          exec:
+            command: ["sh", "-c", "mysqladmin ping -h127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\""]
+          initialDelaySeconds: 15
+          periodSeconds: 5
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/mysql
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: movie-ticket-manual
+      resources:
+        requests:
+          storage: 5Gi
